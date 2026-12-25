@@ -202,6 +202,7 @@ header.hero{min-height:100vh;display:flex;align-items:center;position:relative;p
 .al-stage .pc{position:absolute;flex:none;
   transition:transform .6s cubic-bezier(.3,1.35,.45,1),opacity .45s ease;will-change:transform}
 .al-stage.dragging .pc{transition:none}
+.al-stage.flipping .pc{transition:transform .3s cubic-bezier(.25,1,.4,1),opacity .28s ease}
 .al-stage.settling .pc{transition:transform .35s cubic-bezier(.25,.9,.35,1),opacity .3s ease}
 .al-stage .pc img{height:min(58vh,580px);width:auto;max-width:70vw;object-fit:contain;border-radius:16px;
   border:1px solid var(--stroke-soft);box-shadow:0 24px 60px rgba(0,0,0,.65);display:block;
@@ -795,11 +796,20 @@ alStage.addEventListener('pointermove', e=>{
   if(!alDrag.moved) return;
   /* 拖动过程中实时切换：拖过一张卡的间距即翻页，并继续跟手 */
   const SPAN = 96;
-  while(alDrag.dx < -SPAN * 0.6 && alCur < alCards.length - 1){ alCur++; alDrag.x0 -= SPAN; alDrag.dx += SPAN; }
-  while(alDrag.dx > SPAN * 0.6 && alCur > 0){ alCur--; alDrag.x0 += SPAN; alDrag.dx -= SPAN; }
-  alStage.classList.remove('settling');
-  alStage.classList.add('dragging');
-  layoutAlbum(alDrag.dx);
+  let flipped = false;
+  while(alDrag.dx < -SPAN * 0.6 && alCur < alCards.length - 1){ alCur++; alDrag.x0 -= SPAN; alDrag.dx += SPAN; flipped = true; }
+  while(alDrag.dx > SPAN * 0.6 && alCur > 0){ alCur--; alDrag.x0 += SPAN; alDrag.dx -= SPAN; flipped = true; }
+  if(flipped){
+    /* 翻页瞬间启用切换动画：卡片滑动换位、亮暗过渡，随后恢复跟手模式 */
+    alStage.classList.remove('dragging');
+    alStage.classList.add('flipping');
+    layoutAlbum(alDrag.dx);
+    setTimeout(()=>{ alStage.classList.remove('flipping'); alStage.classList.add('dragging'); }, 300);
+  } else {
+    alStage.classList.remove('settling');
+    alStage.classList.add('dragging');
+    layoutAlbum(alDrag.dx);
+  }
 });
 alStage.addEventListener('pointerup', e=>{
   if(!alDrag) return;
