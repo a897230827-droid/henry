@@ -569,7 +569,7 @@ footer .line{width:60px;height:1px;margin:0 auto 26px;background:linear-gradient
   <div class="al-top">
     <div><span class="al-title" id="al-title"></span><span class="cnt" id="al-cnt"></span></div>
     <div style="display:flex;align-items:center;gap:18px">
-      <span class="al-hint">按住拖动翻阅 · 点击图片放大 · ESC 关闭</span>
+      <span class="al-hint">← → 键盘或拖动切换图片 · ESC 关闭</span>
       <div class="al-close" id="al-close">✕</div>
     </div>
   </div>
@@ -744,7 +744,6 @@ function openAlbum(p){
     const im = document.createElement('img');
     im.src = p.img(i); im.alt = p.title + ' ' + i; im.draggable = false;
     pc.appendChild(im);
-    pc.onclick = e=>{ if(alJustDragged) return; if(i - 1 === alCur){ closeAlbum(); openLightboxAt(p, i); } };
     alStage.appendChild(pc);
     alCards.push(pc);
     const th = document.createElement('img');
@@ -803,13 +802,25 @@ alStage.addEventListener('pointerup', e=>{
   const dx = alDrag.dx; const moved = alDrag.moved;
   alDrag = null;
   alJustDragged = moved;
-  setTimeout(()=>{ alJustDragged = false; }, 80);
+  setTimeout(()=>{ alJustDragged = false; }, 150);
   alStage.classList.remove('dragging');
   if(moved){
     const flick = Math.abs(alVel) > 0.55 && Math.sign(alVel) === Math.sign(dx);
     if(dx < -50 || (flick && dx < -12)) albumGo(1);
     else if(dx > 50 || (flick && dx > 12)) albumGo(-1);
     else{ alStage.classList.add('settling'); layoutAlbum(0); setTimeout(()=>alStage.classList.remove('settling'), 400); }
+  } else {
+    /* 未拖动：判定是否点在当前图片上（pointer capture 会重定向 click，这里手动命中测试） */
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const pc = el ? el.closest('.pc') : null;
+    if(pc){
+      const idx = alCards.indexOf(pc);
+      if(idx > -1 && idx === alCur){
+        const proj = albumProj;
+        closeAlbum();
+        openLightboxAt(proj, idx + 1);
+      }
+    }
   }
 });
 alStage.addEventListener('pointercancel', ()=>{
@@ -818,7 +829,7 @@ alStage.addEventListener('pointercancel', ()=>{
   alStage.classList.add('settling'); layoutAlbum(0); setTimeout(()=>alStage.classList.remove('settling'), 400);
 });
 document.getElementById('al-close').onclick = closeAlbum;
-alStage.addEventListener('click', e=>{ if(e.target === alStage) closeAlbum(); });
+alStage.addEventListener('click', e=>{ if(e.target === alStage && !alJustDragged) closeAlbum(); });
 document.addEventListener('keydown', e=>{
   if(!album.classList.contains('open')) return;
   if(e.key==='Escape') closeAlbum();
