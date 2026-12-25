@@ -549,6 +549,7 @@ footer .line{width:60px;height:1px;margin:0 auto 26px;background:linear-gradient
 
 <div id="toast"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
 <script>
 /* ================= 数据 ================= */
 const projects = [
@@ -756,6 +757,35 @@ document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 renderFilters();
 renderWorks();
 initSpotlight();
+
+/* ================= 往年作品卡片扇形展开（Anime.js） ================= */
+(function(){
+  var cards = document.querySelectorAll('.archive-grid .arch');
+  if(!cards.length || typeof anime === 'undefined') return;
+  /* 移除通用 reveal，避免 CSS transform 过渡与 anime 冲突 */
+  cards.forEach(function(c){ c.classList.remove('reveal'); });
+  anime.set(cards, {
+    opacity: 0,
+    translateX: function(el, i){ return (i-2)*-54; },
+    translateY: function(el, i){ return Math.abs(i-2)*26; },
+    rotate: function(el, i){ return (i-2)*8; },
+    scale: .92
+  });
+  var fanIO = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){
+        anime({
+          targets: cards,
+          opacity: 1, translateX: 0, translateY: 0, rotate: 0, scale: 1,
+          duration: 1000, easing: 'easeOutBack',
+          delay: anime.stagger(110)
+        });
+        fanIO.disconnect();
+      }
+    });
+  },{threshold: .25});
+  fanIO.observe(document.getElementById('archive'));
+})();
 </script>
 </body>
 </html>
