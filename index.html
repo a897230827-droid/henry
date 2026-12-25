@@ -934,6 +934,12 @@ videos.forEach(v=>{
     <div class="body"><div class="t">${v.t}</div><div class="c">${v.c}</div></div>`;
   vg.appendChild(card);
 });
+/* 视频互斥播放：播放一个时自动暂停其他 */
+document.querySelectorAll('video').forEach(vid=>{
+  vid.addEventListener('play', ()=>{
+    document.querySelectorAll('video').forEach(o=>{ if(o!==vid) o.pause(); });
+  });
+});
 
 /* ================= 文档 ================= */
 const dg = document.getElementById('doc-grid');
