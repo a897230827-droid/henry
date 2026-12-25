@@ -347,8 +347,8 @@ const projects = [
    img:n=>n===1?'assets/img/past-works/evs-brand.jpg':'assets/img/past-works/evs-web.jpg', tags:['品牌设计','LOGO/VI']},
   {id:'evs-web', title:'EVS 易威斯 · 官网升级', sub:'沉浸式官网设计 · App 与生态展示', cat:'design', cover:'assets/img/past-works/evs-web.jpg', count:1,
    img:()=>'assets/img/past-works/evs-web.jpg', tags:['官网设计','网页设计']},
-  {id:'dr-panda', title:'熊猫博士 · IP 形象设计', sub:'春节形象迭代 · 表情包 · 春节礼盒包装', cat:'design', cover:'assets/img/past-works/dr-panda.jpg', count:1, link:'dr-panda.html',
-   img:()=>'assets/img/past-works/dr-panda.jpg', tags:['IP 形象','包装设计','专题页']},
+  {id:'dr-panda', title:'熊猫博士 · IP 形象设计', sub:'春节形象迭代 · 表情包 · 春节礼盒包装', cat:'design', cover:'assets/img/past-works/dr-panda.jpg', count:1,
+   img:()=>'assets/img/past-works/dr-panda.jpg', tags:['IP 形象','包装设计']},
   {id:'record-love', title:'滴露官方情侣号《记录爱》', sub:'账号运营案例 · 0 到 20 万粉 · 播放破千万', cat:'design', cover:'assets/img/past-works/record-love.jpg', count:1,
    img:()=>'assets/img/past-works/record-love.jpg', tags:['短视频运营','账号孵化']},
 ];
@@ -363,20 +363,19 @@ const videos = [
 /* ================= 渲染 ================= */
 const grid = document.getElementById('works-grid');
 projects.forEach(p=>{
-  const card = document.createElement(p.link ? 'a' : 'div');
-  if(p.link) card.href = p.link;
+  const card = document.createElement('div');
   card.className = 'proj glass reveal in spot';
   card.innerHTML = `
     <div class="cover">
       <img src="${p.cover}" alt="${p.title}" loading="lazy">
-      <div class="count">${p.link ? '专题页 →' : p.count + ' 张'}</div>
+      <div class="count">${p.count} 张</div>
     </div>
     <div class="body">
       <div class="ttl">${p.title}</div>
       <div class="sub">${p.sub}</div>
       <div class="tags">${p.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
     </div>`;
-  if(!p.link) card.onclick = ()=> openLightbox(p);
+  card.onclick = ()=> openLightbox(p);
   grid.appendChild(card);
 });
 
