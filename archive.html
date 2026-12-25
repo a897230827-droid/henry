@@ -367,11 +367,11 @@ footer .line{width:60px;height:1px;margin:0 auto 26px;background:linear-gradient
 /* ================= 数据 ================= */
 const projects = [
   {id:'changan', title:'长安启源 · 充电器详情页', sub:'电商详情页 · 便携充电枪与放电插头', cat:'design', cover:'assets/img/changan/01.jpg', count:4,
-   img:n=>'assets/img/changan/0'+n+'.jpg', tags:['详情页','电商设计']},
+   img:n=>'assets/img/changan/0'+n+(n===3?'.webp':'.jpg'), tags:['详情页','电商设计']},
   {id:'aikon', title:'aikon 小舟 · 阿里国际站店铺', sub:'B2B 店铺首页设计 · 双店铺整体装修', cat:'design', cover:'assets/img/past-works/aikon-store.jpg', count:2,
    img:n=>n===1?'assets/img/past-works/aikon-store.jpg':'assets/img/past-works/aikon-detail.jpg', tags:['国际站','店铺装修']},
-  {id:'aikon-site', title:'aikon 小舟 · 官网升级', sub:'企业官网改版 · 新旧版对比', cat:'design', cover:'assets/img/aikon/01.jpg', count:2,
-   img:n=>n===1?'assets/img/aikon/01.jpg':'assets/img/past-works/aikon-site.jpg', tags:['官网设计','网页设计']},
+  {id:'aikon-site', title:'aikon 小舟 · 官网升级', sub:'企业官网改版 · 新旧版对比', cat:'design', cover:'assets/img/aikon/01.webp', count:2,
+   img:n=>n===1?'assets/img/aikon/01.webp':'assets/img/past-works/aikon-site.jpg', tags:['官网设计','网页设计']},
   {id:'aikon-expo', title:'aikon 小舟 · 展会物料', sub:'第134/135届广交会 · 印尼展会 · VI 应用', cat:'design', cover:'assets/img/past-works/aikon-expo.jpg', count:1,
    img:()=>'assets/img/past-works/aikon-expo.jpg', tags:['展会物料','VI 应用']},
   {id:'evs', title:'EVS 易威斯 · 品牌升级', sub:'新能源品牌 LOGO 与 VI 系统', cat:'design', cover:'assets/img/past-works/evs-brand.jpg', count:2,
