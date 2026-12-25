@@ -793,6 +793,10 @@ alStage.addEventListener('pointermove', e=>{
   alDrag.dx = e.clientX - alDrag.x0;
   if(Math.abs(alDrag.dx) > 6) alDrag.moved = true;
   if(!alDrag.moved) return;
+  /* 拖动过程中实时切换：拖过一张卡的间距即翻页，并继续跟手 */
+  const SPAN = 96;
+  while(alDrag.dx < -SPAN * 0.6 && alCur < alCards.length - 1){ alCur++; alDrag.x0 -= SPAN; alDrag.dx += SPAN; }
+  while(alDrag.dx > SPAN * 0.6 && alCur > 0){ alCur--; alDrag.x0 += SPAN; alDrag.dx -= SPAN; }
   alStage.classList.remove('settling');
   alStage.classList.add('dragging');
   layoutAlbum(alDrag.dx);
@@ -805,10 +809,12 @@ alStage.addEventListener('pointerup', e=>{
   setTimeout(()=>{ alJustDragged = false; }, 150);
   alStage.classList.remove('dragging');
   if(moved){
-    const flick = Math.abs(alVel) > 0.55 && Math.sign(alVel) === Math.sign(dx);
-    if(dx < -50 || (flick && dx < -12)) albumGo(1);
-    else if(dx > 50 || (flick && dx > 12)) albumGo(-1);
-    else{ alStage.classList.add('settling'); layoutAlbum(0); setTimeout(()=>alStage.classList.remove('settling'), 400); }
+    /* 翻页已在拖动中实时完成；松手仅回弹吸附，快速甩动补一页 */
+    const flick = Math.abs(alVel) > 0.55 && Math.sign(alVel) === (dx < 0 ? -1 : 1);
+    if(flick && Math.abs(dx) > 10){
+      alCur = Math.min(alCards.length - 1, Math.max(0, alCur + (dx < 0 ? 1 : -1)));
+    }
+    layoutAlbum(0);
   } else {
     /* 未拖动：判定是否点在当前图片上（pointer capture 会重定向 click，这里手动命中测试） */
     const el = document.elementFromPoint(e.clientX, e.clientY);
