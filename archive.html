@@ -223,7 +223,6 @@ footer .line{width:60px;height:1px;margin:0 auto 26px;background:linear-gradient
   <div class="logo"><a href="index.html">ZH<span>·</span>HANZHI</a></div>
   <a class="nl" href="#arch-works">设计作品</a>
   <a class="nl" href="#arch-videos">视频</a>
-  <a class="nl" href="#arch-doc">作品集 PDF</a>
   <a class="nl" href="#arch-other">项目经历</a>
   <a class="nl" href="index.html">← 返回首页</a>
 </nav>
@@ -247,20 +246,6 @@ footer .line{width:60px;height:1px;margin:0 auto 26px;background:linear-gradient
       <p class="sec-sub">点击卡片查看完整图集。</p>
     </div>
     <div class="grid" id="works-grid"></div>
-    <div class="grid" style="margin-top:22px">
-      <div class="glass arch reveal spot">
-        <div class="yr">ARCHIVE</div>
-        <div class="nm">EVS 新能源</div>
-        <div class="ds">品牌设计 · 官网升级 · 产品详情页</div>
-        <div class="soon">WORKS COMING SOON</div>
-      </div>
-      <div class="glass arch reveal spot">
-        <div class="yr">ARCHIVE</div>
-        <div class="nm">熊猫博士</div>
-        <div class="ds">春节特别形象设计 · 春节礼盒包装</div>
-        <div class="soon">WORKS COMING SOON</div>
-      </div>
-    </div>
   </div>
 </section>
 
@@ -276,25 +261,6 @@ footer .line{width:60px;height:1px;margin:0 auto 26px;background:linear-gradient
   </div>
 </section>
 
-<!-- ============ 作品集 PDF ============ -->
-<section id="arch-doc" style="padding-top:0">
-  <div class="wrap">
-    <div class="reveal">
-      <div class="eyebrow">PORTFOLIO PDF</div>
-      <h2 class="sec-title">往年作品集手册</h2>
-      <p class="sec-sub">完整的往年作品整理（8 页）。</p>
-    </div>
-    <div class="doc-grid">
-      <a class="doc glass reveal spot" href="assets/docs/archive-works.pdf" target="_blank">
-        <div class="icon">PDF</div>
-        <div class="t">往年作品集</div>
-        <div class="s">2021 — 2025 · 8 页作品合集</div>
-        <span class="open">查看文档 →</span>
-      </a>
-    </div>
-  </div>
-</section>
-
 <!-- ============ 项目经历 ============ -->
 <section id="arch-other" style="padding-top:0">
   <div class="wrap">
@@ -303,11 +269,6 @@ footer .line{width:60px;height:1px;margin:0 auto 26px;background:linear-gradient
       <h2 class="sec-title">其他项目经历</h2>
     </div>
     <div class="other-list">
-      <div class="glass other reveal spot">
-        <div class="ic">🔥</div>
-        <div><div class="t">滴露抖音账号《记录爱》· 0 到 1 孵化</div>
-        <div class="d">参与前期脚本讨论与现场指导，负责剪辑、调色等后期。不到一年粉丝突破 <span class="hl">20 万</span>，产出爆款视频（播放量破 <span class="hl">千万</span>、点赞破 <span class="hl">232 万</span>），登上<span class="hl">抖音热榜第一</span>。</div></div>
-      </div>
       <div class="glass other reveal spot">
         <div class="ic">🎬</div>
         <div><div class="t">《梅卿快车道》新媒体后期</div>
@@ -376,8 +337,20 @@ footer .line{width:60px;height:1px;margin:0 auto 26px;background:linear-gradient
 const projects = [
   {id:'changan', title:'长安启源 · 充电器详情页', sub:'电商详情页 · 便携充电枪与放电插头', cat:'design', cover:'assets/img/changan/01.jpg', count:4,
    img:n=>'assets/img/changan/0'+n+'.jpg', tags:['详情页','电商设计']},
-  {id:'aikon', title:'aikon 小舟 · 官网升级', sub:'About Us 页面 · 品牌官网设计', cat:'design', cover:'assets/img/aikon/01.jpg', count:1,
-   img:()=>'assets/img/aikon/01.jpg', tags:['官网设计','网页设计']},
+  {id:'aikon', title:'aikon 小舟 · 阿里国际站店铺', sub:'B2B 店铺首页设计 · 双店铺整体装修', cat:'design', cover:'assets/img/past-works/aikon-store.jpg', count:2,
+   img:n=>n===1?'assets/img/past-works/aikon-store.jpg':'assets/img/past-works/aikon-detail.jpg', tags:['国际站','店铺装修']},
+  {id:'aikon-site', title:'aikon 小舟 · 官网升级', sub:'企业官网改版 · 新旧版对比', cat:'design', cover:'assets/img/aikon/01.jpg', count:2,
+   img:n=>n===1?'assets/img/aikon/01.jpg':'assets/img/past-works/aikon-site.jpg', tags:['官网设计','网页设计']},
+  {id:'aikon-expo', title:'aikon 小舟 · 展会物料', sub:'第134/135届广交会 · 印尼展会 · VI 应用', cat:'design', cover:'assets/img/past-works/aikon-expo.jpg', count:1,
+   img:()=>'assets/img/past-works/aikon-expo.jpg', tags:['展会物料','VI 应用']},
+  {id:'evs', title:'EVS 易威斯 · 品牌升级', sub:'新能源品牌 LOGO 与 VI 系统', cat:'design', cover:'assets/img/past-works/evs-brand.jpg', count:2,
+   img:n=>n===1?'assets/img/past-works/evs-brand.jpg':'assets/img/past-works/evs-web.jpg', tags:['品牌设计','LOGO/VI']},
+  {id:'evs-web', title:'EVS 易威斯 · 官网升级', sub:'沉浸式官网设计 · App 与生态展示', cat:'design', cover:'assets/img/past-works/evs-web.jpg', count:1,
+   img:()=>'assets/img/past-works/evs-web.jpg', tags:['官网设计','网页设计']},
+  {id:'dr-panda', title:'熊猫博士 · IP 形象设计', sub:'春节形象迭代 · 表情包 · 春节礼盒包装', cat:'design', cover:'assets/img/past-works/dr-panda.jpg', count:1,
+   img:()=>'assets/img/past-works/dr-panda.jpg', tags:['IP 形象','包装设计']},
+  {id:'record-love', title:'滴露官方情侣号《记录爱》', sub:'账号运营案例 · 0 到 20 万粉 · 播放破千万', cat:'design', cover:'assets/img/past-works/record-love.jpg', count:1,
+   img:()=>'assets/img/past-works/record-love.jpg', tags:['短视频运营','账号孵化']},
 ];
 
 const videos = [
