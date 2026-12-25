@@ -196,12 +196,20 @@ header.hero{min-height:100vh;display:flex;align-items:center;position:relative;p
 .al-close{flex:none;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;
   background:var(--glass);border:1px solid var(--stroke);font-size:18px;color:var(--ink-dim);transition:.2s}
 .al-close:hover{background:var(--glass-strong);color:var(--ink)}
-.al-stage{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0;padding:0 5vw;perspective:1200px}
-.al-stage .pc{flex:none;opacity:0;cursor:zoom-in;
-  transition:transform .65s cubic-bezier(.34,1.56,.64,1),opacity .45s ease}
-.al-stage .pc img{height:min(56vh,560px);width:auto;max-width:26vw;object-fit:contain;border-radius:14px;
-  border:1px solid var(--stroke-soft);box-shadow:0 24px 60px rgba(0,0,0,.6);display:block;transition:transform .35s ease}
-.al-stage .pc:hover img{transform:scale(1.06)}
+.al-stage{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0;
+  perspective:1200px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.al-stage.dragging{cursor:grabbing}
+.al-stage .pc{position:absolute;flex:none;
+  transition:transform .55s cubic-bezier(.3,1.2,.5,1),opacity .4s ease;will-change:transform}
+.al-stage.dragging .pc{transition:none}
+.al-stage .pc img{height:min(58vh,580px);width:auto;max-width:70vw;object-fit:contain;border-radius:16px;
+  border:1px solid var(--stroke-soft);box-shadow:0 24px 60px rgba(0,0,0,.65);display:block}
+.al-stage .pc.cur img{cursor:zoom-in}
+.al-thumbs{display:flex;gap:8px;padding:14px 26px 24px;overflow-x:auto;scrollbar-width:thin;flex:none}
+.al-thumbs img{width:64px;height:44px;object-fit:cover;border-radius:8px;opacity:.4;cursor:pointer;
+  border:2px solid transparent;transition:.2s;flex:none}
+.al-thumbs img:hover{opacity:.8}
+.al-thumbs img.on{opacity:1;border-color:var(--accent)}
 .proj .cover .count{position:absolute;right:12px;bottom:12px;padding:4px 12px;border-radius:30px;font-size:11.5px;
   background:rgba(8,12,20,.6);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--stroke-soft)}
 .proj .body{padding:20px 22px 22px}
@@ -555,11 +563,12 @@ footer .line{width:60px;height:1px;margin:0 auto 26px;background:linear-gradient
   <div class="al-top">
     <div><span class="al-title" id="al-title"></span><span class="cnt" id="al-cnt"></span></div>
     <div style="display:flex;align-items:center;gap:18px">
-      <span class="al-hint">点击任意图片查看大图 · ESC 关闭</span>
+      <span class="al-hint">按住拖动翻阅 · 点击图片放大 · ESC 关闭</span>
       <div class="al-close" id="al-close">✕</div>
     </div>
   </div>
   <div class="al-stage" id="al-stage"></div>
+  <div class="al-thumbs" id="al-thumbs"></div>
 </div>
 
 <!-- ============ 灯箱 ============ -->
@@ -656,6 +665,8 @@ function renderFilters(){
   });
 }
 
+function openLightboxAt(p, idx){ openLightbox(p, idx); }
+
 function renderWorks(){
   grid.innerHTML = '';
   projects.filter(p=>activeCat==='all'||p.cat===activeCat).forEach(p=>{
@@ -664,83 +675,130 @@ function renderWorks(){
     card.innerHTML = `
       <div class="cover">
         <img src="${p.cover}" alt="${p.title}" loading="lazy">
-        <div class="count">${p.count > 1 ? p.count + ' 张 · 悬停展开' : p.count + ' 张'}</div>
+        <div class="count">${p.count > 1 ? p.count + ' 张 · 点击展开' : p.count + ' 张'}</div>
       </div>
       <div class="body">
         <div class="ttl">${p.title}</div>
         <div class="sub">${p.sub}</div>
         <div class="tags">${p.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
       </div>`;
-    card.onclick = ()=> openLightbox(p);
-    if(p.count > 1){
-      let hoverTimer = null;
-      card.addEventListener('mouseenter', ()=>{
-        hoverTimer = setTimeout(()=> openAlbum(p), 280);
-      });
-      card.addEventListener('mouseleave', ()=> clearTimeout(hoverTimer));
-    }
+    card.onclick = ()=> p.count > 1 ? openAlbum(p) : openLightbox(p);
     grid.appendChild(card);
   });
   initSpotlight();
 }
 
-/* ================= 专辑式全屏展开 ================= */
+/* ================= 专辑式全屏展开（点击触发 · 可拖拽叠卡） ================= */
 const album = document.getElementById('album'),
       alTitle = document.getElementById('al-title'),
       alCnt = document.getElementById('al-cnt'),
-      alStage = document.getElementById('al-stage');
-let albumProj = null, albumLeaveTimer = null;
+      alStage = document.getElementById('al-stage'),
+      alThumbs = document.getElementById('al-thumbs');
+let albumProj = null, alCur = 0, alCards = [], alDrag = null, alJustDragged = false;
 
+function layoutAlbum(dragDx){
+  const c = alCur;
+  alCards.forEach((pc, i)=>{
+    const k = i - c;
+    const abs = Math.abs(k);
+    const x = k * 96 + (dragDx || 0);
+    const rot = k * 3.5;
+    const scale = Math.max(.55, 1 - abs * .07);
+    const op = abs > 4 ? 0 : 1 - abs * .16;
+    pc.style.transform = 'translateX(' + x + 'px) translateY(' + (abs * 8) + 'px) rotate(' + rot + 'deg) scale(' + scale + ')';
+    pc.style.opacity = op;
+    pc.style.zIndex = 100 - abs;
+    pc.classList.toggle('cur', k === 0);
+  });
+  [...alThumbs.children].forEach((el, i)=> el.classList.toggle('on', i === c));
+  const on = alThumbs.children[c];
+  if(on) alThumbs.scrollTo({left:on.offsetLeft - alThumbs.clientWidth/2 + 32, behavior:'smooth'});
+}
+function albumGo(d){
+  const next = Math.min(alCards.length - 1, Math.max(0, alCur + d));
+  if(next !== alCur){ alCur = next; layoutAlbum(); }
+}
 function openAlbum(p){
   if(albumProj === p && album.classList.contains('open')) return;
-  albumProj = p;
+  albumProj = p; alCur = 0; alCards = [];
   album.classList.add('open');
   document.body.style.overflow = 'hidden';
   alTitle.textContent = p.title + ' · ' + p.sub;
   alCnt.textContent = p.count + ' 张';
-  alStage.innerHTML = '';
-  const n = Math.min(p.count, 12);
-  const c = (n - 1) / 2;
-  const step = Math.min(170, (innerWidth * .82) / n);
-  const ang = Math.min(6, 40 / n);
+  alStage.innerHTML = ''; alThumbs.innerHTML = '';
+  const n = Math.min(p.count, 14);
   for(let i = 1; i <= n; i++){
     const pc = document.createElement('div');
     pc.className = 'pc';
     const im = document.createElement('img');
-    im.src = p.img(i); im.alt = p.title + ' ' + i;
+    im.src = p.img(i); im.alt = p.title + ' ' + i; im.draggable = false;
     pc.appendChild(im);
-    /* 初始：中心叠放、缩小、透明 */
-    pc.style.transform = 'translateX(' + ((i-1-c)*14) + 'px) rotate(' + ((i-1-c)*2) + 'deg) scale(.5)';
-    pc.style.opacity = '0';
-    pc.style.transitionDelay = (i-1)*70 + 'ms';
-    pc.style.zIndex = i;
-    pc.onclick = e=>{ e.stopPropagation(); closeAlbum(); openLightbox(p); };
+    pc.onclick = e=>{ if(alJustDragged) return; if(i - 1 === alCur){ closeAlbum(); openLightboxAt(p, i); } };
     alStage.appendChild(pc);
-    /* 下一帧：扇形展开铺满屏幕 */
-    requestAnimationFrame(()=> requestAnimationFrame(()=>{
-      const k = i - 1 - c;
-      pc.style.transform = 'translateX(' + (k*step) + 'px) translateY(' + (Math.abs(k)*step*.12) + 'px) rotate(' + (k*ang) + 'deg) scale(1)';
-      pc.style.opacity = '1';
-    }));
+    alCards.push(pc);
+    const th = document.createElement('img');
+    th.src = p.img(i); th.alt = i;
+    th.onclick = ()=>{ alCur = i - 1; layoutAlbum(); };
+    alThumbs.appendChild(th);
   }
+  layoutAlbum();
+  /* 入场：从中心叠放弹出 */
+  alCards.forEach(pc=>{ pc.style.transition = 'none'; });
+  alStage.classList.add('dragging');
+  alCards.forEach((pc, i)=>{
+    pc.style.transform = 'translateX(' + ((i - (n-1)/2) * 18) + 'px) rotate(' + ((i - (n-1)/2) * 1.5) + 'deg) scale(.6)';
+    pc.style.opacity = '0';
+  });
+  requestAnimationFrame(()=> requestAnimationFrame(()=>{
+    alStage.classList.remove('dragging');
+    layoutAlbum();
+  }));
 }
 function closeAlbum(){
   if(!album.classList.contains('open')) return;
-  [...alStage.querySelectorAll('.pc')].forEach((pc,i)=>{
-    pc.style.transitionDelay = Math.max(0, (alStage.children.length - i - 1)*40) + 'ms';
+  alStage.classList.add('dragging');
+  alCards.forEach(pc=>{
     pc.style.opacity = '0';
-    pc.style.transform += ' scale(.6)';
+    pc.style.transform += ' scale(.55)';
   });
-  setTimeout(()=>{ album.classList.remove('open'); alStage.innerHTML=''; }, 380);
-  albumProj = null;
+  setTimeout(()=>{ album.classList.remove('open'); alStage.innerHTML=''; alThumbs.innerHTML=''; alStage.classList.remove('dragging'); }, 350);
+  albumProj = null; alCards = [];
   document.body.style.overflow = '';
 }
+/* 拖拽翻阅 */
+alStage.addEventListener('pointerdown', e=>{
+  alDrag = {x0: e.clientX, dx: 0, moved: false};
+  alStage.setPointerCapture(e.pointerId);
+});
+alStage.addEventListener('pointermove', e=>{
+  if(!alDrag) return;
+  alDrag.dx = e.clientX - alDrag.x0;
+  if(Math.abs(alDrag.dx) > 6) alDrag.moved = true;
+  alStage.classList.add('dragging');
+  layoutAlbum(alDrag.dx);
+});
+alStage.addEventListener('pointerup', e=>{
+  if(!alDrag) return;
+  alStage.classList.remove('dragging');
+  const dx = alDrag.dx; const moved = alDrag.moved;
+  alDrag = null;
+  alJustDragged = moved;
+  setTimeout(()=>{ alJustDragged = false; }, 80);
+  if(moved){
+    if(dx < -50) albumGo(1);
+    else if(dx > 50) albumGo(-1);
+    else layoutAlbum();
+  }
+});
+alStage.addEventListener('pointercancel', ()=>{ alDrag = null; alStage.classList.remove('dragging'); layoutAlbum(); });
 document.getElementById('al-close').onclick = closeAlbum;
 alStage.addEventListener('click', e=>{ if(e.target === alStage) closeAlbum(); });
-document.addEventListener('keydown', e=>{ if(e.key==='Escape' && album.classList.contains('open')) closeAlbum(); });
-/* 鼠标离开窗口时自动收起 */
-album.addEventListener('mouseenter', ()=> clearTimeout(albumLeaveTimer));
-album.addEventListener('mouseleave', ()=>{ albumLeaveTimer = setTimeout(closeAlbum, 700); });
+document.addEventListener('keydown', e=>{
+  if(!album.classList.contains('open')) return;
+  if(e.key==='Escape') closeAlbum();
+  if(e.key==='ArrowLeft') albumGo(-1);
+  if(e.key==='ArrowRight') albumGo(1);
+});
 
 /* ================= 灯箱 ================= */
 const lb = document.getElementById('lightbox'),
@@ -750,8 +808,8 @@ const lb = document.getElementById('lightbox'),
       lbThumb = document.getElementById('lb-thumb');
 let curProj = null, curIdx = 0;
 
-function openLightbox(p){
-  curProj = p; curIdx = 1;
+function openLightbox(p, start){
+  curProj = p; curIdx = start || 1;
   lb.classList.add('open');
   document.body.style.overflow = 'hidden';
   lbTitle.textContent = p.title + ' · ' + p.sub;
