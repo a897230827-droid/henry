@@ -185,16 +185,23 @@ header.hero{min-height:100vh;display:flex;align-items:center;position:relative;p
 .proj .cover{position:relative;aspect-ratio:4/3;overflow:hidden;background:#0c1220}
 .proj .cover img{width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
 .proj:hover .cover img{transform:scale(1.05)}
-/* 多图项目：默认叠放，悬停扇形展开 */
-.proj .cover .fan{position:absolute;left:21%;top:13%;width:58%;height:74%;border-radius:12px;overflow:hidden;
-  background:#0c1220;border:1px solid rgba(255,255,255,.15);box-shadow:0 10px 30px rgba(0,0,0,.5);
-  z-index:calc(var(--i) + 1);
-  transform:translateX(calc((var(--i) - var(--f)) * 13px)) rotate(calc((var(--i) - var(--f)) * 2.4deg)) scale(calc(1 - (var(--f) - var(--i)) * .045));
-  transition:transform .55s cubic-bezier(.34,1.56,.64,1)}
-.proj .cover .fan img{transform:none}
-.proj:hover .cover .fan{
-  transform:translateX(calc((var(--i) - var(--f)) * 44%)) rotate(calc((var(--i) - var(--f)) * 6.5deg)) scale(calc(1 - (var(--f) - var(--i)) * .075))}
-.proj:hover .cover .fan img{transform:none}
+/* 专辑式全屏展开预览 */
+.album{position:fixed;inset:0;z-index:90;display:none;flex-direction:column;
+  background:rgba(4,7,12,.86);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.album.open{display:flex}
+.al-top{display:flex;justify-content:space-between;align-items:center;padding:18px 30px;gap:16px}
+.al-title{font-weight:700;font-size:15px}
+.al-title .cnt{color:var(--ink-faint);font-size:12.5px;margin-left:12px;font-weight:400}
+.al-hint{color:var(--ink-faint);font-size:12px;letter-spacing:.08em}
+.al-close{flex:none;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  background:var(--glass);border:1px solid var(--stroke);font-size:18px;color:var(--ink-dim);transition:.2s}
+.al-close:hover{background:var(--glass-strong);color:var(--ink)}
+.al-stage{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0;padding:0 5vw;perspective:1200px}
+.al-stage .pc{flex:none;opacity:0;cursor:zoom-in;
+  transition:transform .65s cubic-bezier(.34,1.56,.64,1),opacity .45s ease}
+.al-stage .pc img{height:min(56vh,560px);width:auto;max-width:26vw;object-fit:contain;border-radius:14px;
+  border:1px solid var(--stroke-soft);box-shadow:0 24px 60px rgba(0,0,0,.6);display:block;transition:transform .35s ease}
+.al-stage .pc:hover img{transform:scale(1.06)}
 .proj .cover .count{position:absolute;right:12px;bottom:12px;padding:4px 12px;border-radius:30px;font-size:11.5px;
   background:rgba(8,12,20,.6);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--stroke-soft)}
 .proj .body{padding:20px 22px 22px}
@@ -543,6 +550,18 @@ footer .line{width:60px;height:1px;margin:0 auto 26px;background:linear-gradient
   Designed &amp; Built with Glassmorphism
 </footer>
 
+<!-- ============ 专辑式全屏展开 ============ -->
+<div class="album" id="album">
+  <div class="al-top">
+    <div><span class="al-title" id="al-title"></span><span class="cnt" id="al-cnt"></span></div>
+    <div style="display:flex;align-items:center;gap:18px">
+      <span class="al-hint">点击任意图片查看大图 · ESC 关闭</span>
+      <div class="al-close" id="al-close">✕</div>
+    </div>
+  </div>
+  <div class="al-stage" id="al-stage"></div>
+</div>
+
 <!-- ============ 灯箱 ============ -->
 <div class="lightbox" id="lightbox">
   <div class="lb-top">
@@ -642,28 +661,86 @@ function renderWorks(){
   projects.filter(p=>activeCat==='all'||p.cat===activeCat).forEach(p=>{
     const card = document.createElement('div');
     card.className = 'proj glass reveal in spot';
-    let coverHtml;
-    if(p.count > 1){
-      const n = Math.min(p.count, 4);
-      let fans = '';
-      for(let i=1; i<=n; i++){
-        fans += `<div class="fan" style="--i:${i-1};--f:${n-1}"><img src="${p.img(i)}" alt="${p.title} ${i}" loading="lazy"></div>`;
-      }
-      coverHtml = `<div class="cover">${fans}<div class="count">${p.count} 张 · 悬停展开</div></div>`;
-    } else {
-      coverHtml = `<div class="cover"><img src="${p.cover}" alt="${p.title}" loading="lazy"><div class="count">${p.count} 张</div></div>`;
-    }
-    card.innerHTML = `${coverHtml}
+    card.innerHTML = `
+      <div class="cover">
+        <img src="${p.cover}" alt="${p.title}" loading="lazy">
+        <div class="count">${p.count > 1 ? p.count + ' 张 · 悬停展开' : p.count + ' 张'}</div>
+      </div>
       <div class="body">
         <div class="ttl">${p.title}</div>
         <div class="sub">${p.sub}</div>
         <div class="tags">${p.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
       </div>`;
     card.onclick = ()=> openLightbox(p);
+    if(p.count > 1){
+      let hoverTimer = null;
+      card.addEventListener('mouseenter', ()=>{
+        hoverTimer = setTimeout(()=> openAlbum(p), 280);
+      });
+      card.addEventListener('mouseleave', ()=> clearTimeout(hoverTimer));
+    }
     grid.appendChild(card);
   });
   initSpotlight();
 }
+
+/* ================= 专辑式全屏展开 ================= */
+const album = document.getElementById('album'),
+      alTitle = document.getElementById('al-title'),
+      alCnt = document.getElementById('al-cnt'),
+      alStage = document.getElementById('al-stage');
+let albumProj = null, albumLeaveTimer = null;
+
+function openAlbum(p){
+  if(albumProj === p && album.classList.contains('open')) return;
+  albumProj = p;
+  album.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  alTitle.textContent = p.title + ' · ' + p.sub;
+  alCnt.textContent = p.count + ' 张';
+  alStage.innerHTML = '';
+  const n = Math.min(p.count, 12);
+  const c = (n - 1) / 2;
+  const step = Math.min(170, (innerWidth * .82) / n);
+  const ang = Math.min(6, 40 / n);
+  for(let i = 1; i <= n; i++){
+    const pc = document.createElement('div');
+    pc.className = 'pc';
+    const im = document.createElement('img');
+    im.src = p.img(i); im.alt = p.title + ' ' + i;
+    pc.appendChild(im);
+    /* 初始：中心叠放、缩小、透明 */
+    pc.style.transform = 'translateX(' + ((i-1-c)*14) + 'px) rotate(' + ((i-1-c)*2) + 'deg) scale(.5)';
+    pc.style.opacity = '0';
+    pc.style.transitionDelay = (i-1)*70 + 'ms';
+    pc.style.zIndex = i;
+    pc.onclick = e=>{ e.stopPropagation(); closeAlbum(); openLightbox(p); };
+    alStage.appendChild(pc);
+    /* 下一帧：扇形展开铺满屏幕 */
+    requestAnimationFrame(()=> requestAnimationFrame(()=>{
+      const k = i - 1 - c;
+      pc.style.transform = 'translateX(' + (k*step) + 'px) translateY(' + (Math.abs(k)*step*.12) + 'px) rotate(' + (k*ang) + 'deg) scale(1)';
+      pc.style.opacity = '1';
+    }));
+  }
+}
+function closeAlbum(){
+  if(!album.classList.contains('open')) return;
+  [...alStage.querySelectorAll('.pc')].forEach((pc,i)=>{
+    pc.style.transitionDelay = Math.max(0, (alStage.children.length - i - 1)*40) + 'ms';
+    pc.style.opacity = '0';
+    pc.style.transform += ' scale(.6)';
+  });
+  setTimeout(()=>{ album.classList.remove('open'); alStage.innerHTML=''; }, 380);
+  albumProj = null;
+  document.body.style.overflow = '';
+}
+document.getElementById('al-close').onclick = closeAlbum;
+alStage.addEventListener('click', e=>{ if(e.target === alStage) closeAlbum(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && album.classList.contains('open')) closeAlbum(); });
+/* 鼠标离开窗口时自动收起 */
+album.addEventListener('mouseenter', ()=> clearTimeout(albumLeaveTimer));
+album.addEventListener('mouseleave', ()=>{ albumLeaveTimer = setTimeout(closeAlbum, 700); });
 
 /* ================= 灯箱 ================= */
 const lb = document.getElementById('lightbox'),
