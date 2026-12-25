@@ -134,8 +134,14 @@ header.hero{min-height:100vh;display:flex;align-items:center;position:relative;p
 @keyframes updown{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,8px)}}
 
 /* ---------- About ---------- */
-.about-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:26px;margin-top:44px}
-@media(max-width:900px){.about-grid{grid-template-columns:1fr}}
+.about-grid{display:grid;grid-template-columns:1.05fr .62fr .95fr;gap:26px;margin-top:44px}
+@media(max-width:1000px){.about-grid{grid-template-columns:1fr 1fr}.photo-card{order:-1}}
+@media(max-width:700px){.about-grid{grid-template-columns:1fr}}
+.photo-card{position:relative;overflow:hidden;min-height:340px;display:flex;align-items:flex-end}
+.photo-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center}
+.photo-card .photo-cap{position:relative;z-index:2;width:100%;padding:70px 18px 16px;
+  background:linear-gradient(to top,rgba(5,8,15,.85),transparent);
+  font-size:11px;letter-spacing:.34em;color:var(--ink-dim);text-align:center}
 .card{padding:34px}
 .about-text p{color:var(--ink-dim);font-size:15px;margin-bottom:14px}
 .about-text b{color:var(--ink);font-weight:600}
@@ -246,6 +252,21 @@ header.hero{min-height:100vh;display:flex;align-items:center;position:relative;p
 .arch .nm{font-size:20px;font-weight:700;margin-bottom:10px}
 .arch .ds{color:var(--ink-dim);font-size:13.5px}
 .arch .soon{margin-top:16px;font-size:11.5px;color:var(--ink-faint);letter-spacing:.14em}
+/* 往年作品预览卡（链接版） */
+.arch-link{justify-content:flex-end;min-height:300px;padding:0}
+.arch-link .nm{padding:0 28px}
+.arch-link .ds{padding:0 28px 28px}
+.arch-cover{position:absolute;inset:0;overflow:hidden}
+.arch-cover img,.arch-cover video{width:100%;height:100%;object-fit:cover;opacity:.5;transition:.45s}
+.arch-link:hover .arch-cover img,.arch-link:hover .arch-cover video{opacity:.75;transform:scale(1.04)}
+.arch-link::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(6,10,18,.92) 22%,rgba(6,10,18,.35) 60%,rgba(6,10,18,.15))}
+.arch-link .yr,.arch-link .nm,.arch-link .ds{position:relative;z-index:2}
+.arch-link .ds{color:var(--ink-dim)}
+.vc-badge{position:absolute;right:14px;bottom:14px;z-index:2;width:34px;height:34px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--ink);
+  background:rgba(10,15,26,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--stroke)}
+.archive-cta{margin-top:34px;display:flex;justify-content:center}
 
 /* ---------- 其他项目 ---------- */
 .other-list{display:grid;gap:14px;margin-top:40px}
@@ -292,7 +313,7 @@ footer .line{width:60px;height:1px;margin:0 auto 26px;background:linear-gradient
   <a class="nl" href="#works">作品</a>
   <a class="nl" href="#videos">视频</a>
   <a class="nl" href="#docs">品牌规范</a>
-  <a class="nl" href="#archive">往年作品</a>
+  <a class="nl" href="archive.html">往年作品</a>
   <a class="nl" href="#contact">联系</a>
 </nav>
 
@@ -342,6 +363,10 @@ footer .line{width:60px;height:1px;margin:0 auto 26px;background:linear-gradient
         <p>我是<b>张瀚之</b>，一名品牌设计师。2021 年起在上海小舟流体控制技术负责品牌与国际站视觉四年，完成从店铺设计、产品样册到广交会展厅的全套物料；2025 年 10 月加入<b>深圳途方科技</b>，负责亚马逊（美国 / 德国 / 英国 / 法国）、沃尔玛、TEMU 等平台的产品图、店铺设计与品牌视觉，同时承担 TikTok、YouTube、Facebook 与阿里国际站、独立站的视频拍摄与剪辑。</p>
         <p>我相信好的电商视觉不是「把图做好看」，而是把<b>卖点、场景与品牌调性</b>压缩进每一次浏览决策里——从 A+ 页面的信息层级，到 15 秒短视频的第一帧。</p>
       </div>
+      <div class="glass photo-card reveal">
+        <img src="assets/img/profile/photo.jpg" alt="张瀚之" loading="lazy">
+        <div class="photo-cap">ZHANG HANZHI</div>
+      </div>
       <div class="glass card reveal">
         <div class="edu-item">
           <div class="dot">🎓</div>
@@ -353,9 +378,9 @@ footer .line{width:60px;height:1px;margin:0 auto 26px;background:linear-gradient
         </div>
         <div class="stats">
           <div class="glass stat"><div class="n">4+</div><div class="l">年品牌视觉经验</div></div>
-          <div class="glass stat"><div class="n">86+</div><div class="l">张平台视觉作品</div></div>
-          <div class="glass stat"><div class="n">10</div><div class="l">支品牌宣传视频</div></div>
-          <div class="glass stat"><div class="n">5</div><div class="l">套品牌规范手册</div></div>
+          <div class="glass stat"><div class="n">93+</div><div class="l">张视觉作品</div></div>
+          <div class="glass stat"><div class="n">14</div><div class="l">支视频作品</div></div>
+          <div class="glass stat"><div class="n">6</div><div class="l">套规范与手册</div></div>
         </div>
       </div>
     </div>
@@ -434,75 +459,48 @@ footer .line{width:60px;height:1px;margin:0 auto 26px;background:linear-gradient
   </div>
 </section>
 
-<!-- ============ 往年作品（预留） ============ -->
+<!-- ============ 往年作品（预览 + 跳转二级页） ============ -->
 <section id="archive" style="padding-top:0">
   <div class="wrap">
     <div class="reveal">
-      <div class="eyebrow">ARCHIVE</div>
-      <h2 class="sec-title">往年作品 · 2021 — 2025</h2>
-      <p class="sec-sub">早期代表项目整理中，将陆续补充上线。</p>
+      <div class="eyebrow">ARCHIVE · 2021 — 2025</div>
+      <h2 class="sec-title">往年作品</h2>
+      <p class="sec-sub">早期代表项目：长安启源充电器详情页、aikon 小舟官网升级、品牌视频与婚礼影片等，已整理至独立页面。</p>
     </div>
     <div class="archive-grid">
-      <div class="glass arch reveal spot">
-        <div class="yr">ARCHIVE</div>
+      <a class="glass arch reveal spot arch-link" href="archive.html">
+        <div class="arch-cover"><img src="assets/img/changan/01.jpg" alt="长安充电器详情页" loading="lazy"></div>
+        <div class="yr">2021—2025</div>
+        <div class="nm">长安启源 · 充电器详情页</div>
+        <div class="ds">电商详情页设计 · 便携充电枪与放电插头</div>
+      </a>
+      <a class="glass arch reveal spot arch-link" href="archive.html">
+        <div class="arch-cover"><img src="assets/img/aikon/01.jpg" alt="aikon官网升级" loading="lazy"></div>
+        <div class="yr">2021—2025</div>
         <div class="nm">aikon 小舟</div>
-        <div class="ds">阿里巴巴国际站 · 官网升级 · 展会相关物料设计</div>
-        <div class="soon">WORKS COMING SOON</div>
-      </div>
+        <div class="ds">官网升级 · 阿里国际站 · 展会物料</div>
+      </a>
+      <a class="glass arch reveal spot arch-link" href="archive.html">
+        <div class="arch-cover"><video src="assets/videos/galaxy-logo.mp4" muted playsinline preload="metadata"></video><div class="vc-badge">▶</div></div>
+        <div class="yr">2021—2025</div>
+        <div class="nm">品牌视频与影片</div>
+        <div class="ds">GALAXY LOGO 动画 · 婚礼影片剪辑等</div>
+      </a>
       <div class="glass arch reveal spot">
-        <div class="yr">ARCHIVE</div>
+        <div class="yr">2021—2025</div>
         <div class="nm">EVS 新能源</div>
         <div class="ds">品牌设计 · 官网升级 · 产品详情页</div>
-        <div class="soon">WORKS COMING SOON</div>
+        <div class="soon">整理中 · 见往年作品页</div>
       </div>
       <div class="glass arch reveal spot">
-        <div class="yr">ARCHIVE</div>
+        <div class="yr">2021—2025</div>
         <div class="nm">熊猫博士</div>
         <div class="ds">春节特别形象设计 · 春节礼盒包装</div>
-        <div class="soon">WORKS COMING SOON</div>
+        <div class="soon">整理中 · 见往年作品页</div>
       </div>
     </div>
-  </div>
-</section>
-
-<!-- ============ 其他项目 ============ -->
-<section id="other" style="padding-top:0">
-  <div class="wrap">
-    <div class="reveal">
-      <div class="eyebrow">MORE PROJECTS</div>
-      <h2 class="sec-title">其他项目经历</h2>
-    </div>
-    <div class="other-list">
-      <div class="glass other reveal spot">
-        <div class="ic">🔥</div>
-        <div><div class="t">滴露抖音账号《记录爱》· 0 到 1 孵化</div>
-        <div class="d">参与前期脚本讨论与现场指导，负责剪辑、调色等后期。不到一年粉丝突破 <span class="hl">20 万</span>，产出爆款视频（播放量破 <span class="hl">千万</span>、点赞破 <span class="hl">232 万</span>），登上<span class="hl">抖音热榜第一</span>。</div></div>
-      </div>
-      <div class="glass other reveal spot">
-        <div class="ic">🎬</div>
-        <div><div class="t">《梅卿快车道》新媒体后期</div>
-        <div class="d">负责车家号、视频号等平台账号的后期剪辑，以及前期拍摄现场的指导。</div></div>
-      </div>
-      <div class="glass other reveal spot">
-        <div class="ic">⚡</div>
-        <div><div class="t">长安启源汽车充电器详情页</div>
-        <div class="d">完成产品详情页的设计与制作。</div></div>
-      </div>
-      <div class="glass other reveal spot">
-        <div class="ic">◆</div>
-        <div><div class="t">安徽易威斯品牌升级</div>
-        <div class="d">主导品牌视觉升级设计与落地。</div></div>
-      </div>
-      <div class="glass other reveal spot">
-        <div class="ic">🎁</div>
-        <div><div class="t">熊猫博士 IP 春节礼盒</div>
-        <div class="d">春节特别形象与礼盒包装设计。</div></div>
-      </div>
-      <div class="glass other reveal spot">
-        <div class="ic">💍</div>
-        <div><div class="t">婚礼视频剪辑</div>
-        <div class="d">婚礼影片的剪辑、调色与成片制作。</div></div>
-      </div>
+    <div class="archive-cta reveal">
+      <a class="btn primary" href="archive.html">进入往年作品页 →</a>
     </div>
   </div>
 </section>
@@ -570,6 +568,8 @@ const projects = [
    img:n=>'assets/img/zm22/'+String(n).padStart(2,'0')+'.jpg', tags:['分销图','场景视觉']},
   {id:'showroom', title:'展厅灯箱海报', sub:'品牌展厅 · 灯箱视觉设计', cat:'showroom', cover:'assets/img/showroom/01.jpg', count:2,
    img:n=>'assets/img/showroom/0'+n+'.jpg', tags:['展厅物料','灯箱海报']},
+  {id:'showroom-2026', title:'展厅空间设计 · 2026', sub:'零售展厅三维空间布局效果图', cat:'showroom', cover:'assets/img/showroom/03.jpg', count:1,
+   img:()=>'assets/img/showroom/03.jpg', tags:['展厅设计','效果图']},
   {id:'e5-ultra', title:'E5 Ultra', sub:'电动滑板车 · 平台附图', cat:'platform', cover:'assets/img/e5-ultra/01.png', count:14,
    img:n=>'assets/img/e5-ultra/'+String(n).padStart(2,'0')+'.png', tags:['平台附图']},
   {id:'e7-ultra', title:'E7 Ultra', sub:'电动滑板车 · 平台附图与 A+', cat:'platform', cover:'assets/img/e7-ultra/01.png', count:12,
